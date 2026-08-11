@@ -20,11 +20,6 @@ app.command('/create-ticket', async ({ ack, body, client }) => {
         close: { type: 'plain_text', text: 'Cancel' },
         blocks: [
           {
-            type: 'section',
-            block_id: 'priority_section',
-            text: { type: 'mrkdwn', text: '*Priority*' },
-          },
-          {
             type: 'input',
             block_id: 'priority',
             label: { type: 'plain_text', text: 'Priority' },
@@ -96,22 +91,11 @@ app.command('/create-ticket', async ({ ack, body, client }) => {
             },
             optional: true,
           },
-          {
-            type: 'input',
-            block_id: 'screenshots',
-            label: { type: 'plain_text', text: 'Screenshots/Files' },
-            element: {
-              type: 'plain_text_input',
-              action_id: 'screenshots_input',
-              placeholder: { type: 'plain_text', text: 'Note: attach files in thread reply after posting' },
-            },
-            optional: true,
-          },
         ],
       },
     });
   } catch (error) {
-    console.error(error);
+    console.error('Error opening modal:', error);
   }
 });
 
@@ -126,22 +110,21 @@ app.view('create_ticket_modal', async ({ ack, body, view, client }) => {
   const description = values.description.description_input.value;
   const intercomLink = values.intercom_link.intercom_input.value || '(not provided)';
   const customerRecord = values.customer_record.customer_record_input.value || '(not provided)';
-  const screenshots = values.screenshots.screenshots_input.value || '(attach in thread)';
 
-  const ticketMessage = `[${priority} - ${criticality}] ${customerName}: ${description}\n\nIntercom: ${intercomLink}\nCustomer Record: ${customerRecord}\n\n_Screenshots/Files: ${screenshots}_`;
+  const ticketMessage = `[${priority} - ${criticality}] ${customerName}: ${description}\n\nIntercom: ${intercomLink}\nCustomer Record: ${customerRecord}`;
 
   try {
     await client.chat.postMessage({
-      channel: 'C0XXXXXXXXXX', // Replace with #tech-support channel ID
+      channel: 'C020JA22MHV',
       text: ticketMessage,
       mrkdwn: true,
     });
   } catch (error) {
-    console.error(error);
+    console.error('Error posting message:', error);
   }
 });
 
 (async () => {
   await app.start(process.env.PORT || 3000);
-  console.log('App is running!');
+  console.log('⚡️ Bolt app is running!');
 })();
